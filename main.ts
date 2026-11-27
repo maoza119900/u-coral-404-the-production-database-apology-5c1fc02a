@@ -16,8 +16,12 @@ function fail(message: string): never {
 }
 
 function checkGate(text: string): void {
-  if (text.length < 1 || text.length > 200) {
-    fail(`entry is ${text.length} characters, must be 1-200`);
+  // Count characters as Unicode code points, not UTF-16 code units:
+  // the gate is 1-200 characters, and .length would double-count any
+  // astral-plane character (e.g. an emoji) as two.
+  const charCount = [...text].length;
+  if (charCount < 1 || charCount > 200) {
+    fail(`entry is ${charCount} characters, must be 1-200`);
   }
   if (text.trim().length === 0) {
     fail("entry is only whitespace");
